@@ -103,7 +103,7 @@ html.light #toggle i{transform:translateX(18px)}
 input[type=range]{-webkit-appearance:none;appearance:none;width:200px;height:4px;border-radius:2px;background:var(--line)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--fg);cursor:pointer;transition:transform .2s}
 input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.3)}
-select{background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:8px 12px}select option{background:#111;color:#fff}
+select{-webkit-appearance:none;appearance:none;color:var(--fg);background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}select option{background:var(--bg);color:var(--fg)}
 .btn{padding:9px 18px;border-radius:12px;background:var(--glass);border:1px solid var(--line);transition:.25s}.btn:hover{background:var(--fg);color:var(--bg);transform:translateY(-2px)}
 .btn.sm{padding:7px 12px}
 
@@ -113,6 +113,11 @@ select{background:var(--glass);border:1px solid var(--line);border-radius:10px;p
 @keyframes rip{to{transform:scale(1);opacity:0}}
 .trail{position:fixed;z-index:70;width:8px;height:8px;border-radius:50%;background:var(--fg);pointer-events:none;animation:tr .8s ease-out forwards}
 @keyframes tr{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+html[lang=ar] body{font-family:"Segoe UI","Noto Sans Arabic","Cairo","Tahoma",system-ui,sans-serif}
+html[lang=ar] #sbody,html[lang=ar] #lbody,html[lang=ar] #snav,html[lang=ar] #sb input{direction:rtl;text-align:right}
+html[lang=ar] #snav button{text-align:right}
+html[lang=ar] #snav button:hover{transform:translateX(calc(-4px*var(--a)))}
+input[type=range]{direction:ltr}
 html.noanim *{animation-duration:.001s!important;transition-duration:.001s!important}
 </style></head>
 <body>
@@ -170,7 +175,7 @@ html.noanim *{animation-duration:.001s!important;transition-duration:.001s!impor
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const send=o=>{try{window.ipc.postMessage(JSON.stringify(o))}catch(e){}};
 const ENG={ddg:["DuckDuckGo","https://duckduckgo.com/?q="],google:["Google","https://www.google.com/search?q="],brave:["Brave","https://search.brave.com/search?q="],bing:["Bing","https://www.bing.com/search?q="]};
-const D={theme:"dark",blur:28,radius:16,anim:1,dim:.35,wb:0,engine:"ddg",adblock:true,greet:true,
+const D={lang:(navigator.language||"").toLowerCase().startsWith("ar")?"ar":"en",theme:"dark",blur:28,radius:16,anim:1,dim:.35,wb:0,engine:"ddg",adblock:true,greet:true,
  dial:[["YouTube","https://youtube.com"],["Discord","https://discord.com/app"],["GitHub","https://github.com"],["Steam","https://store.steampowered.com"],["Reddit","https://reddit.com"]]};
 let cfg;try{cfg={...D,...JSON.parse(localStorage.nova||"{}")}}catch(e){cfg={...D}}
 const save=()=>{try{localStorage.nova=JSON.stringify(cfg)}catch(e){}};
@@ -180,13 +185,14 @@ let bms=[];try{bms=JSON.parse(localStorage.novaBm||"[]")}catch(e){}
 /* ---------- appearance ---------- */
 function applyCfg(){
  const R=document.documentElement,st=R.style;
- R.classList.toggle("light",cfg.theme==="light");
+ R.classList.toggle("light",cfg.theme==="light");R.setAttribute("lang",cfg.lang==="ar"?"ar":"en");
  R.classList.toggle("noanim",+cfg.anim===0);
  st.setProperty("--blur",cfg.blur+"px");st.setProperty("--r",cfg.radius+"px");
  st.setProperty("--a",cfg.anim);st.setProperty("--dim",cfg.dim);st.setProperty("--wb",cfg.wb+"px");
  let w="";try{w=localStorage.novaWall||""}catch(e){}
  const wall=$("#wall");wall.classList.toggle("custom",!!w);wall.style.backgroundImage=w?`url(${w})`:"none";
  $(".hello").style.display=cfg.greet?"":"none";
+ if(window.I18N)I18N.apply(document.body);
 }
 function wallpaperFromFile(f){
  const img=new Image,fr=new FileReader;
@@ -259,10 +265,11 @@ const SEC=["Appearance","Animations","Search","Privacy","Performance","About"];
 const sw=(k,l,s)=>`<div class="row"><div>${l}<small>${s||""}</small></div><div class="sw ${cfg[k]?"on":""}" data-sw="${k}"><i></i></div></div>`;
 const rg=(k,l,min,max,step,s)=>`<div class="row"><div>${l}<small>${s||""}</small></div><input type="range" data-rg="${k}" min="${min}" max="${max}" step="${step}" value="${cfg[k]}"></div>`;
 function settings(){
- $("#snav").innerHTML=SEC.map(s=>`<button class="${s===sec?"on":""}">${s}</button>`).join("");
- $$("#snav button").forEach(b=>b.onclick=()=>{sec=b.textContent;settings()});
+ $("#snav").innerHTML=SEC.map(s=>`<button data-s="${s}" class="${s===sec?"on":""}">${s}</button>`).join("");
+ $$("#snav button").forEach(b=>b.onclick=()=>{sec=b.dataset.s;settings()});
  const P={
  Appearance:`<div class="row"><div>Theme<small>Pure black or pure white. Nothing else.</small></div><select data-sel="theme"><option value="dark">Black</option><option value="light">White</option></select></div>
+  <div class="row"><div>Language<small>Interface language</small></div><select data-sel="lang"><option value="en">English</option><option value="ar">العربية</option></select></div>
   <div class="row"><div>Background image<small>Upload any picture. It's resized and stored locally.</small></div><div style="display:flex;gap:8px"><button class="btn" id="up">Upload</button><button class="btn" id="rst">Reset</button></div></div>
   ${rg("dim","Background dim",0,.9,.05,"Keeps your image from fighting the UI")}${rg("wb","Background blur",0,40,1)}${rg("blur","Glass blur",0,60,1,"Search bars, tabs and sidebar")}${rg("radius","Roundness",0,32,1)}${sw("greet","Show “Nova” on new tab")}
   <input type="file" id="file" accept="image/*" hidden>`,
@@ -277,7 +284,7 @@ function settings(){
   <div class="row"><div>Tip<small>Fewer open tabs = less RAM. Each tab is its own lightweight webview.</small></div></div>`,
  About:`<div class="row"><div>Nova 0.1<small>Rust · wry · tao</small></div></div>`};
  $("#sbody").innerHTML=`<h2>${sec}</h2><div class="sec on">${P[sec]}</div>`;
- $$("[data-sel]").forEach(s=>{s.value=cfg[s.dataset.sel];s.onchange=()=>{cfg[s.dataset.sel]=s.value;save();applyCfg()}});
+ $$("[data-sel]").forEach(s=>{s.value=cfg[s.dataset.sel];s.onchange=()=>{cfg[s.dataset.sel]=s.value;save();applyCfg();if(s.dataset.sel==="lang"){settings();renderTabs();dial()}}});
  $$("[data-rg]").forEach(r=>r.oninput=()=>{cfg[r.dataset.rg]=+r.value;save();applyCfg()});
  $$("[data-sw]").forEach(s=>s.onclick=()=>{const k=s.dataset.sw;cfg[k]=!cfg[k];s.classList.toggle("on",cfg[k]);save();applyCfg();if(k==="adblock")send({cmd:"adblock",on:cfg.adblock});$("#shield").classList.toggle("off",!cfg.adblock)});
  $$("[data-a]").forEach(b=>b.onclick=()=>{cfg.anim=+b.dataset.a;save();applyCfg();settings()});
@@ -309,5 +316,32 @@ addEventListener("mousedown",e=>{if(!+cfg.anim)return;const b=e.target.closest("
 addEventListener("keydown",e=>{if(e.ctrlKey&&e.key==="t"){e.preventDefault();openTab()}if(e.ctrlKey&&e.key==="w"){e.preventDefault();closeTab(active)}if(e.ctrlKey&&e.key==="l"){e.preventDefault();$("#addr").focus()}});
 addEventListener("contextmenu",e=>e.preventDefault());
 
+
+/* ---------- language (EN / AR) ---------- */
+window.I18N=(()=>{
+ const DICT={
+ "Search or enter a URL…":"ابحث أو اكتب عنوانًا…","Search the web…":"ابحث في الويب…",
+ "New tab":"تبويب جديد","New Tab":"تبويب جديد","Ad blocker":"مانع الإعلانات","Settings":"الإعدادات","Home":"الرئيسية","History":"السجل","Downloads":"التنزيلات","Bookmarks":"المرجعيات",
+ "Downloads will show up here.":"ستظهر التنزيلات هنا.","Nothing here yet.":"لا شيء هنا بعد.",
+ "Appearance":"المظهر","Animations":"الحركات","Search":"البحث","Privacy":"الخصوصية","Performance":"الأداء","About":"حول",
+ "Theme":"السمة","Pure black or pure white. Nothing else.":"أسود نقي أو أبيض نقي. لا شيء غير ذلك.","Black":"أسود","White":"أبيض",
+ "Language":"اللغة","Interface language":"لغة الواجهة",
+ "Background image":"صورة الخلفية","Upload any picture. It's resized and stored locally.":"ارفع أي صورة. تُصغَّر وتُحفظ على جهازك.","Upload":"رفع","Reset":"إعادة ضبط",
+ "Background dim":"تعتيم الخلفية","Keeps your image from fighting the UI":"يمنع صورتك من مزاحمة الواجهة","Background blur":"تمويه الخلفية","Glass blur":"تمويه الزجاج","Search bars, tabs and sidebar":"أشرطة البحث والتبويبات والشريط الجانبي","Roundness":"الاستدارة","Show “Nova” on new tab":"إظهار «Nova» في التبويب الجديد",
+ "Animation intensity":"شدة الحركات","0 = off · 1 = normal · 2 = way too much":"0 = إيقاف · 1 = عادي · 2 = مبالغ جدًا","Presets":"إعدادات جاهزة","Off":"إيقاف","Smooth":"سلس","INSANE":"جنوني","Cursor glow & sparks":"توهج المؤشر والشرر","Active when intensity is above 1.2":"يعمل عندما تكون الشدة فوق 1.2",
+ "Search engine":"محرك البحث","Reset speed dial":"إعادة ضبط الاختصارات",
+ "Built-in ad & tracker blocker":"مانع الإعلانات والتتبع المدمج","Blocks known ad and tracker hosts on every page. Applies to new tabs.":"يحجب مواقع الإعلانات والتتبع المعروفة في كل صفحة. يسري على التبويبات الجديدة.","Clear history":"مسح السجل","Clear":"مسح",
+ "Engine":"المحرك","Native system webview, no bundled Chromium. Idle tabs aren't kept in memory once closed.":"يستخدم متصفح الويب المدمج في النظام بدون Chromium. التبويبات المغلقة لا تبقى في الذاكرة.","Tip":"نصيحة","Fewer open tabs = less RAM. Each tab is its own lightweight webview.":"تبويبات أقل = ذاكرة أقل. كل تبويب نافذة ويب خفيفة مستقلة."};
+ const AT=["placeholder","title"];
+ const tx=(n,ar)=>{const p=n.parentNode&&n.parentNode.nodeName;if(p==="SCRIPT"||p==="STYLE")return;const v=n._en!==undefined?n._en:n.nodeValue,k=v.trim();
+  if(ar){if(DICT[k]){n._en=v;n.nodeValue=v.replace(k,DICT[k])}}else if(n._en!==undefined)n.nodeValue=n._en};
+ const el=(e,ar)=>AT.forEach(a=>{if(!e.hasAttribute||!e.hasAttribute(a))return;const k="_en_"+a,v=e[k]!==undefined?e[k]:e.getAttribute(a);
+  if(ar){if(DICT[v]){e[k]=v;e.setAttribute(a,DICT[v])}}else if(e[k]!==undefined)e.setAttribute(a,e[k])});
+ const walk=(root,ar)=>{if(root.nodeType===3){tx(root,ar);return}if(root.nodeType!==1)return;el(root,ar);root.querySelectorAll("[placeholder],[title]").forEach(e=>el(e,ar));
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())tx(n,ar)};
+ const apply=root=>walk(root||document.body,cfg.lang==="ar");
+ new MutationObserver(ms=>{if(cfg.lang!=="ar")return;ms.forEach(m=>m.addedNodes.forEach(n=>walk(n,true)))}).observe(document.body,{childList:true,subtree:true});
+ return{apply}
+})();
 applyCfg();$("#shield").classList.toggle("off",!cfg.adblock);send({cmd:"adblock",on:cfg.adblock});openTab();
 </script></body></html>
