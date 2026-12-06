@@ -112,6 +112,14 @@ footer{text-align:center;padding:40px 20px 60px;opacity:.5;font-size:14px}
 .fb button.send:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 18px 44px -14px var(--fg)}
 .fb .hint{font-size:13px;opacity:.5;text-align:center}
 #giscus{margin-top:30px}
+
+/* language */
+#lg{height:36px;min-width:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--fg);cursor:pointer;font:600 14px inherit;transition:transform .35s cubic-bezier(.3,1.7,.4,1)}
+#lg:hover{transform:scale(1.1)}
+html[dir=rtl] body{font-family:"Segoe UI","Noto Sans Arabic","Cairo","Tahoma",system-ui,sans-serif}
+html[dir=rtl] h1{direction:ltr}
+html[dir=rtl] h1,html[dir=rtl] h2,html[dir=rtl] .card .n,html[dir=rtl] .brand{letter-spacing:0}
+html[dir=rtl] .cmd{direction:ltr}
 </style></head>
 <body>
 <div id="bg"><div class="silk s1"></div><div class="silk s2"></div><div class="silk s3"></div></div>
@@ -121,6 +129,7 @@ footer{text-align:center;padding:40px 20px 60px;opacity:.5;font-size:14px}
  <a class="brand" href="#top"><img src="assets/logo.png" alt="">Nova</a>
  <a class="l" href="#showcase">Look</a><a class="l" href="#features">Features</a><a class="l" href="#feedback">Feedback</a><a class="l" href="#download">Download</a>
  <button id="tg" title="Theme">◐</button>
+ <button id="lg" title="Language">العربية</button>
  <a class="pill" href="#download">Get Nova</a>
 </nav>
 
@@ -133,7 +142,7 @@ footer{text-align:center;padding:40px 20px 60px;opacity:.5;font-size:14px}
    <svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Download for Linux<small>x86_64 · 1.4 MB</small></span></a>
   <a class="dl glass" href="downloads/nova-windows-x86_64.exe" download>
    <svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Download for Windows<small>x64 · 1.4 MB</small></span></a>
-  <a class="dl glass" href="https://github.com/Nova-inq/nova-hq/releases/latest/download/Nova-x86_64.AppImage" download>
+  <a class="dl glass" href="downloads/Nova-x86_64.AppImage" download>
    <svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Linux AppImage<small>x86_64 · runs anywhere</small></span></a>
  </div>
  <p class="note">Early release · Windows needs the WebView2 runtime (already on Windows 10/11)</p>
@@ -186,7 +195,7 @@ footer{text-align:center;padding:40px 20px 60px;opacity:.5;font-size:14px}
   <div class="cta">
    <a class="dl main" href="downloads/nova-linux-x86_64" download><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Linux<small>x86_64</small></span></a>
    <a class="dl glass" href="downloads/nova-windows-x86_64.exe" download><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Windows<small>x64</small></span></a>
-   <a class="dl glass" href="https://github.com/Nova-inq/nova-hq/releases/latest/download/Nova-x86_64.AppImage" download><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>AppImage<small>x86_64</small></span></a>
+   <a class="dl glass" href="downloads/Nova-x86_64.AppImage" download><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>AppImage<small>x86_64</small></span></a>
   </div>
   <div class="cmd">chmod +x Nova-x86_64.AppImage &amp;&amp; ./Nova-x86_64.AppImage</div>
   <p class="note" style="margin-top:14px;animation:none">The plain Linux binary needs webkit2gtk-4.1 and gtk3 installed. The AppImage has no requirements.</p>
@@ -234,4 +243,43 @@ $("#fbf").addEventListener("submit",e=>{e.preventDefault();
 if(GISCUS.repoId){const g=document.createElement("script");g.src="https://giscus.app/client.js";g.async=true;g.crossOrigin="anonymous";
  Object.entries({"data-repo":GISCUS.repo,"data-repo-id":GISCUS.repoId,"data-category":GISCUS.category,"data-category-id":GISCUS.categoryId,"data-mapping":"pathname","data-reactions-enabled":"1","data-input-position":"top","data-theme":"transparent_dark","data-lang":"en"}).forEach(([k,v])=>g.setAttribute(k,v));
  $("#giscus").appendChild(g)}
+
+// ---- language (EN / AR) ----
+const L=[
+ ["nav a.l",["المظهر","المميزات","ملاحظات","تحميل"]],
+ ["nav .pill",["حمّل نوفا"]],
+ [".tag",["متصفح لا يكاد يزن شيئًا. أسود، أبيض، وزجاج. مكتوب بلغة Rust."]],
+ ["header .dl span",["تحميل لنظام لينكس","تحميل لنظام ويندوز","نسخة AppImage للينكس"],"first"],
+ ["header .note",["إصدار تجريبي · ويندوز يحتاج WebView2 (موجود في ويندوز 10/11)"]],
+ ["#showcase h2",["بسيط عن قصد."]],
+ ["#showcase .sub",["لونان. زجاج ضبابي. وكل شيء آخر يبتعد عن طريقك."]],
+ ["#tabs button",["الرئيسية","المظهر","الخصوصية"]],
+ ["#features h2",["كل ما تحتاجه.<br>لا شيء زائد."]],
+ ["#features .sub",["بدون Chromium مدمج. بدون حشو."]],
+ [".card h3",["صغير جدًا","سريع وخفيف","شكله خرافي","قابل للتخصيص بالكامل","مانع إعلانات مدمج","حركات"]],
+ [".card p",["يستخدم متصفح الويب المدمج في نظامك، فيكون المتصفح كله ملفًا واحدًا صغيرًا.","مصمم للأجهزة قليلة الذاكرة. أغلق تبويبًا وتتحرر ذاكرته معه.","أشرطة بحث وشريط جانبي وتبويبات ضبابية فوق أسود نقي أو أبيض نقي.","ارفع خلفيتك الخاصة، واضبط التمويه والاستدارة والتعتيم، واختر محرك البحث.","يحجب مواقع الإعلانات والتتبع المعروفة في كل صفحة. فعّله أو أوقفه بنقرة.","سلسة افتراضيًا. حرّك الشريط إلى «جنوني» إذا أردت فوضى."]],
+ ["#feedback h2",["قل لنا ما الذي نصلحه."]],
+ ["#feedback .sub",["اقتراحات، مشاكل، أو مجرد تعليق. نقرأ كل شيء."]],
+ [".seg label",["💡 اقتراح","🐞 مشكلة","💬 تعليق"],"last"],
+ ["#fbt",["عنوان قصير"],"ph"],
+ ["#fbm",["ما الذي يدور في بالك؟"],"ph"],
+ [".fb button.send",["أرسل ملاحظتك"]],
+ [".fb .hint",["يفتح بلاغًا على GitHub في مستودعنا. تحتاج حساب GitHub مجانيًا للنشر."]],
+ ["#download h2",["حمّل نوفا."]],
+ ["#download .sub",["مجاني. لينكس وويندوز."]],
+ ["#download .dl span",["لينكس","ويندوز","AppImage"],"first"],
+ ["#download .note",["ملف لينكس العادي يحتاج webkit2gtk-4.1 وgtk3. نسخة AppImage بدون أي متطلبات."]],
+ ["footer",["نوفا · من تطوير Nova Inc."]]
+];
+function put(el,mode,val){
+ if(mode==="ph"){if(el._o===undefined)el._o=el.placeholder;el.placeholder=val===null?el._o:val;return}
+ if(mode==="first"||mode==="last"){const ns=[...el.childNodes].filter(n=>n.nodeType===3&&n.nodeValue.trim());const n=mode==="first"?ns[0]:ns[ns.length-1];if(!n)return;if(n._o===undefined)n._o=n.nodeValue;n.nodeValue=val===null?n._o:val;return}
+ if(el._o===undefined)el._o=el.innerHTML;el.innerHTML=val===null?el._o:val}
+function setLang(l){
+ R.lang=l;R.dir=l==="ar"?"rtl":"ltr";
+ L.forEach(([sel,arr,mode])=>$$(sel).forEach((el,i)=>{if(arr[i]===undefined)return;put(el,mode,l==="ar"?arr[i]:null)}));
+ $("#lg").textContent=l==="ar"?"EN":"العربية";
+ try{localStorage.nl=l}catch(e){}}
+$("#lg").onclick=()=>setLang(R.lang==="ar"?"en":"ar");
+{let l="";try{l=localStorage.nl||""}catch(e){}if(!l)l=(navigator.language||"").toLowerCase().startsWith("ar")?"ar":"en";if(l==="ar")setLang("ar")}
 </script></body></html>
